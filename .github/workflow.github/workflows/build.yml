@@ -1,5 +1,5 @@
 
-name: Build ElytraKit
+name: ElytraKit Fabric Build
 
 on:
   workflow_dispatch:
@@ -13,30 +13,35 @@ permissions:
 
 jobs:
   build:
+    name: Build ElytraKit JAR
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Install Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Setup Gradle
+      - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
 
-      - name: Extract project
-        run: unzip -o ElytraKit_1.21.11.zip
+      - name: Extract mod project
+        run: |
+          unzip -o ElytraKit_1.21.11.zip
 
-      - name: Build mod
-        run: gradle -p ElytraKit_1.21.11 build --no-daemon
+      - name: Build Fabric mod
+        run: |
+          gradle -p ElytraKit_1.21.11 clean build --no-daemon
 
-      - name: Upload JAR
+      - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ElytraKit-1.21.11
+          name: ElytraKit-1.21.11-JAR
           path: ElytraKit_1.21.11/build/libs/*.jar
           if-no-files-found: error
