@@ -1,5 +1,5 @@
 
-name: ElytraKit Fabric Build
+name: ElytraKit Build
 
 on:
   workflow_dispatch:
@@ -13,40 +13,37 @@ permissions:
 
 jobs:
   build:
-    name: Build ElytraKit JAR
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 21
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
 
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.2.1"
 
-      - name: Extract fixed project
+      - name: Extract project ZIP
         run: |
-          unzip -o ElytraKit_1.21.11_fixed_source.zip
-
-      - name: Fix repository configuration
-        run: |
-          sed -i '/repositoriesMode.set/d' ElytraKit_1.21.11/settings.gradle
+          unzip -o ElytraKit_1.21.11_fixed_source.zip -d extracted
+          PROJECT_DIR="extracted/ElytraKit_1.21.11"
+          test -f "$PROJECT_DIR/build.gradle"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build mod
         run: |
-          cd ElytraKit_1.21.11
-          gradle clean build --no-daemon --max-workers=2
+          cd "$PROJECT_DIR"
+          chmod +x gradlew 2>/dev/null || true
+          gradle build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ElytraKit-1.21.11-JAR
-          path: ElytraKit_1.21.11/build/libs/*.jar
+          name: ElytraKit-JAR
+          path: extracted/ElytraKit_1.21.11/build/libs/*.jar
           if-no-files-found: error
