@@ -13,11 +13,11 @@ permissions:
 
 jobs:
   build:
-    name: Build ElytraKit
+    name: Build ElytraKit JAR
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java 21
@@ -31,8 +31,9 @@ jobs:
         with:
           gradle-version: "9.2.1"
 
-      - name: Extract project
-        run: unzip -o ElytraKit_1.21.11.zip
+      - name: Extract fixed project
+        run: |
+          unzip -o ElytraKit_1.21.11_fixed_source.zip
 
       - name: Fix repository configuration
         run: |
@@ -41,11 +42,11 @@ jobs:
       - name: Build mod
         run: |
           cd ElytraKit_1.21.11
-          gradle clean build --no-daemon --refresh-dependencies
+          gradle clean build --no-daemon --max-workers=2
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ElytraKit-1.21.11
+          name: ElytraKit-1.21.11-JAR
           path: ElytraKit_1.21.11/build/libs/*.jar
           if-no-files-found: error
